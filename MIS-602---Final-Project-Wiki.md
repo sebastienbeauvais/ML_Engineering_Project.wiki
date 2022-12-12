@@ -38,13 +38,26 @@ Using the terminal is great and all, but for efficiency sake I would strongly su
 * [Connecting DBeaver to a MariaDB database](https://www.cdata.com/kb/tech/mariadb-jdbc-dbvr.rst)
 
 ### Querying and Creating Features
-At this point, you should have your environment for querying data setup. The first step is so decide how you will connect each table in the database to one another ultimately resulting in a single table with all the features you have built.
+At this point, you should have your environment for querying data setup. The first step is to decide how you will connect each table in the database to one another, ultimately resulting in a single table with all the features you have built. To calculate baseball statistics you can use this page: [Baseball statistics](https://en.wikipedia.org/wiki/Baseball_statistics)
 
+### General Statistics Calculated
+#### Batting
+* Batting Average (Hits/At Bats)
+* Strikeout to Hit Ratio (Strikeouts/Hits)
+* Home Run to Hit Ratio (Home Runs/ Hits)
+* Base on Balls to Strikeout Ratio (Walk/Strikeout)
+* Batting Average on Balls in Play (Hits - Home Runs)/(At Bats - Home Runs - Strikeouts + Sacrifice Fly)
+#### Pitching
+* Hits to Strikeout Ratio
+* Strikeout to Walk Ratio (Strikeout/Walks)
+* On Base Percentage (Hits + Walks + Hit By Pitch)/(At Bats + Walks + Hit By Pitch + Sacrifice Fly)
+
+### Tables Created
 #### Home Team Wins
-I went ahead and started with a table called 'home_team_wins'. The reason I wanted to create this table first was so when I am joining future tables each game will match up with the corresponding game from this table specifically.
+I went ahead and started with a table called 'home_team_wins'. The reason I wanted to create this table first was so when I am joining future tables with each other, the game will match up with the corresponding game_id from this table specifically.
 
 #### Home Team Stats
-Next I wanted to gather some home team stats. Using the 'game', 'team_batting_counts', and our recently created 'home_team_wins' tables I created several basic batting statistics and called it 'home_batting_stats'. I did the same using the 'team_pitching_counts' table and named the table 'home_pitching_stats'. At this point you may be asking why I created two separate tables rather than just running a single query with an extra JOIN statement. The reasoning is speed. When running the extra JOIN between 'team_batting_counts' and 'team_pitching_counts' my query was taking several minutes whereas creating individual tables and performing a LEFT JOIN later was a few seconds.
+Next I wanted to gather some home team stats. Using the 'game', 'team_batting_counts', and our recently created 'home_team_wins' tables I created several basic batting statistics and called it 'home_batting_stats'. I did the same using the 'team_pitching_counts' table and named the table 'home_pitching_stats'. At this point you may be asking why I created two separate tables rather than just running a single query with an extra JOIN statement. The reasoning is speed. When running the extra JOIN between 'team_batting_counts' and 'team_pitching_counts' my query was taking several minutes whereas creating individual tables and performing a LEFT JOIN later was a few seconds. 
 
 #### Away Team Stats
 Similar to Home Team Stats, I needed to calculate the away team stats. I essentially ran the exact same queries but filtered on away team ID. This gave me the same table in length as the home team stats.
