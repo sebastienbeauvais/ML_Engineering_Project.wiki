@@ -23,7 +23,7 @@ This will create a database called 'baseball' in your mariadb environment. <br>
 **NOTE: When creating the database it may take several minutes**
 
 ## SQL
-Now that the database is setup, we can start creating features we think would be good predictors for our ML model. You can opt to use this database from the terminal or connect it to a GUI (I chose to use Datagrip, but there are many other great options such as [DBeaver](https://dbeaver.io/))
+Before creating features we need to understand how to use our database. You can opt to use this database from the terminal or connect it to a GUI (I chose to use Datagrip, but there are many other great options such as [DBeaver](https://dbeaver.io/))
 
 ### Terminal or GUI?
 Once you have MariaDB installed you can enter the database by typing 'mysql' into the terminal. Once you are in type 'USE database_name;' to select a database you will be using. In the example below I chose to use the 'baseball' database we downloaded earlier.
