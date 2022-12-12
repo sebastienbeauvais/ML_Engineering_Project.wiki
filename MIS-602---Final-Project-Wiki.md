@@ -101,4 +101,51 @@ FROM
 ## Python
 The next step was to create a python script that can analyze our features. The end goal of this file is to output a HTML file that has multiple tables (Continuous/Categorical Variables, Predictor Pairs, Correlation of Pairs, Brute Force of Pairs, and our model performance).
 
-### Getting our features
+### Libraries used
+Due to how many different tasks this file needs to complete, I used a lot of libraries. Below is a list of all the libraries used for this project. 
+```Python
+import itertools
+import os
+import sys
+import warnings
+
+import graphviz
+import numpy as np
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objs as go
+import sqlalchemy
+from plotly.subplots import make_subplots
+from sklearn import metrics, tree
+from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import confusion_matrix
+from sklearn.naive_bayes import GaussianNB
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.svm import SVC
+```
+
+### Getting Our Features out of MariaDB
+After creating all our awesome features, we need a way to grab them and put them in a dataframe in python. Luckily there is a package called [SQLAlchemy](https://www.sqlalchemy.org/) which does just that. To create a connection you'll need a database username, password, host, and the database. Once you have those set-up, you can pass these parameters into a string which will be fed into SQLAlchemy. Lastly, write your query and dump it into a dataframe.
+```Python
+# CONNECTING TO DB
+    db_user = "root"
+    # pragma: allowlist nextline secret
+    db_pass = "password"
+    db_host = "localhost"
+    db_database = "baseball"
+    # pragma: allowlist nextline secret
+    connect_string = (
+        f"mariadb+mariadbconnector://{db_user}:{db_pass}@{db_host}/{db_database}"
+    )
+
+    sql_engine = sqlalchemy.create_engine(connect_string)
+
+    query = """
+        SELECT
+            *
+        FROM
+            more_baseball_feats;
+    """
+    df = pd.read_sql_query(query, sql_engine)
+```
