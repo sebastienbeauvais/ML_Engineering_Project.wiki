@@ -8,3 +8,79 @@ On this page we will cover:
 
 # The Goal
 Over the course of MIS602, Prof. Pierret taught us about machine learning, feature engineering, and much more. This project is a culmination of all the newfound skills acquired and put to the test. For this project our goal was to predict whether a the home team wins or loses the game at hand.
+
+# What Was Done
+## Database
+The first step for this project was setting up a database to eventually pull our features from. Using [MariaDB](https://mariadb.org/), our command line terminal, and [Datagrip](https://www.jetbrains.com/datagrip/), we where able to download the baseball database and start running queries. To download the database you can run the following commands:<br>
+```bash
+wget teaching.mrsharky.com/data/baseball.sql.tar.gz
+tar -xvzf baseball.sql.tar.gz
+
+mysql -u root -p -e "CREATE DATABASE baseball"
+mysql -u root -p baseball < baseball.sql
+```
+This will create a database called 'baseball' in your mariadb environment. <br>
+**NOTE: When creating the database it may take several minutes**
+
+## SQL
+Now that the database is setup, we can start creating features we think would be good predictors for our ML model. You can opt to use this database from the terminal or connect it to a GUI (I chose to use Datagrip, but there are many other great options such as [DBeaver](https://dbeaver.io/))
+
+### Terminal or GUI?
+Once you have MariaDB installed you can enter the database by typing 'mysql' into the terminal. Once you are in type 'USE database_name;' to select a database you will be using. In the example below I chose to use the 'baseball' database we downloaded earlier.
+```bash
+C:\User> mysql
+```
+```SQL
+mysql> USE baseball;
+```
+Using the terminal is great and all, but for efficiency sake I would strongly suggest switching to a GUI. There are many free and paid options, I just happened to choose Datagrip. For helping connecting your database to a GUI, here is a link for Datagrip and DBeaver:
+* [Connecting Datagrip to a MariaDB database](https://www.jetbrains.com/help/datagrip/mariadb.html)
+* [Connecting DBeaver to a MariaDB database](https://www.cdata.com/kb/tech/mariadb-jdbc-dbvr.rst)
+
+### Querying and Creating Features
+At this point, you should have your environment for querying data setup. The first step is so decide how you will connect each table in the database to one another ultimately resulting in a single table with all the features you have built.
+
+#### Home Team Wins
+I went ahead and started with a table called 'home_team_wins'. The reason I wanted to create this table first was so when I am joining future tables each game will match up with the corresponding game from this table specifically.
+
+#### Home Team Stats
+Next I wanted to gather some home team stats. Using the 'game', 'team_batting_counts', and our recently created 'home_team_wins' tables I created several basic batting statistics and called it 'home_batting_stats'. I did the same using the 'team_pitching_counts' table and named the table 'home_pitching_stats'. At this point you may be asking why I created two separate tables rather than just running a single query with an extra JOIN statement. The reasoning is speed. When running the extra JOIN between 'team_batting_counts' and 'team_pitching_counts' my query was taking several minutes whereas creating individual tables and performing a LEFT JOIN later was a few seconds.
+
+#### Away Team Stats
+Similar to Home Team Stats, I needed to calculate the away team stats. I essentially ran the exact same queries but filtered on away team ID. This gave me the same table in length as the home team stats.
+
+#### Creating Some Features
+Now that we have some stats, we can start creating our features. My idea here was to taking a 20 game rolling average of each statistic pulled. This prevents the model from cheating. Essentially if you have a base variable lets say home batting average and have another variable away batting average, your model can 'cheat' its way to prediction. Since it has future data on a current game, the model can predict the outcome and thus results in a very inflated accuracy score.
+
+```SQL
+CREATE OR REPLACE TABLE baseball_feats
+SELECT
+    AVG(hts.home_batting_avg) OVER (PARTITION BY hts.home_team ORDER BY htw.game_id RANGE BETWEEN
+    20 PRECEDING AND 1 PRECEDING) AS home_20_game_batting_avg
+    ...
+    ...
+    , htw.HomeTeamWins
+FROM
+    home_team_stats hts
+LEFT JOIN away_team_stats ats
+ON hts.game_id = ats.game_id
+LEFT JOIN home_team_wins htw
+ON htw.game_id = hts.game_id
+GROUP BY hts.game_id;
+```
+Once I had these rolling features, I decided to take it one step further and start subtracting home and away stats to see what will happen to our model.
+```SQL
+CREATE OR REPLACE TABLE more_baseball_feats
+SELECT
+    year
+    , home_20_game_batting_avg
+    , away_20_game_batting_avg
+    ...
+    ...
+    , (home_20_game_batting_avg - away_20_game_batting_avg) AS diff_batting_avg
+    ...
+    ...
+    , HomeTeamWins
+FROM
+    baseball_feats;
+```
