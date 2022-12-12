@@ -97,3 +97,8 @@ SELECT
 FROM
     baseball_feats;
 ```
+
+## Python
+The next step was to create a python script that can analyze our features. The end goal of this file is to output a HTML file that has multiple tables (Continuous/Categorical Variables, Predictor Pairs, Correlation of Pairs, Brute Force of Pairs, and our model performance).
+
+### Getting our features
