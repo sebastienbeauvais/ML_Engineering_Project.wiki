@@ -40,7 +40,7 @@ Using the terminal is great and all, but for efficiency sake I would strongly su
 ### Querying and Creating Features
 At this point, you should have your environment for querying data setup. The first step is to decide how you will connect each table in the database to one another, ultimately resulting in a single table with all the features you have built. To calculate baseball statistics you can use this page: [Baseball statistics](https://en.wikipedia.org/wiki/Baseball_statistics)
 
-### General Statistics Calculated
+### Features - General Statistics Calculated
 #### Batting
 * Batting Average (Hits/At Bats)
 * Strikeout to Hit Ratio (Strikeouts/Hits)
@@ -52,7 +52,7 @@ At this point, you should have your environment for querying data setup. The fir
 * Strikeout to Walk Ratio (Strikeout/Walks)
 * On Base Percentage (Hits + Walks + Hit By Pitch)/(At Bats + Walks + Hit By Pitch + Sacrifice Fly)
 
-### Tables Created
+### Features - Creating Tables
 #### Home Team Wins
 I went ahead and started with a table called 'home_team_wins'. The reason I wanted to create this table first was so when I am joining future tables with each other, the game will match up with the corresponding game_id from this table specifically.
 
@@ -62,7 +62,7 @@ Next I wanted to gather some home team stats. Using the 'game', 'team_batting_co
 #### Away Team Stats
 Similar to Home Team Stats, I needed to calculate the away team stats. I essentially ran the exact same queries but filtered on away team ID. This gave me the same table in length as the home team stats.
 
-#### Creating Some Features
+#### Features - Creating Features From Other Features
 Now that we have some stats, we can start creating our features. My idea here was to taking a 20 game rolling average of each statistic pulled. This prevents the model from cheating. Essentially if you have a base variable lets say home batting average and have another variable away batting average, your model can 'cheat' its way to prediction. Since it has future data on a current game, the model can predict the outcome and thus results in a very inflated accuracy score.
 
 ```SQL
@@ -149,3 +149,46 @@ After creating all our awesome features, we need a way to grab them and put them
     """
     df = pd.read_sql_query(query, sql_engine)
 ```
+### Analyzing Our Data
+With our data now in Python, we can start the basic analysis process. I went ahead and split my dataframe into categorical and continuous features, dropped all rows that contained a null value, then created a train test split on the final year in the dataset. I also created a folder to store all the graphs we will be outputting. This step is not necessary, however to keep my workspace free of clutter I have all my graphs going straight the this folder.
+```Python
+    # making year a category
+    df = df.astype({"year": "category", "HomeTeamWins": "category"})
+    # filling nan
+    df = df.dropna()
+
+    # TRAIN TEST SPLIT
+    train_df = df[df["year"] != 2011]
+
+    # test will be last year available
+    test_df = df[df["year"] == 2011]
+
+    train_df = train_df.drop(columns=["year"])
+    test_df = test_df.drop(columns=["year"])
+
+    X_train = train_df.loc[:, train_df.columns != "HomeTeamWins"]
+    y_train = train_df.loc[:, train_df.columns == "HomeTeamWins"]
+    y_train = y_train.values.ravel()
+
+    X_test = test_df.loc[:, test_df.columns != "HomeTeamWins"]
+    y_test = test_df.loc[:, test_df.columns == "HomeTeamWins"]
+
+    train_cont = X_train.select_dtypes(exclude="category")
+
+    # creating directory for graphs
+    dir = "graphs"
+    # parent dir
+    parent_dir = os.getcwd()
+    # path
+    path = os.path.join(parent_dir, dir)
+    try:
+        os.makedirs(path, exist_ok=True)
+        print("Directory '%s' created successfully" % dir)
+    except OSError as error:
+        print("Directory '%s' cannot be created" % dir, error)
+```
+Now that our data is in a cleaner state, we can start creating our output tables. 
+* List of Predictors (Violin Plot)
+* Predictor Pairs (Pearson's R, Absolute Value of Pearson's, t-value, p-score, Linear Regression Plot)
+* Brute Force (Predictor 1 + 2, Difference of Mean Response, Weighted MSE, Pearson Coefficient, Absolute Pearson, Bin Plots, 2D Bin Plots)
+* Models (Accuracy, AUC)
