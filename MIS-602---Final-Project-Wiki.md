@@ -125,7 +125,7 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.svm import SVC
 ```
 
-### Getting Our Features out of MariaDB
+### Getting Our Features Out of MariaDB
 After creating all our awesome features, we need a way to grab them and put them in a dataframe in python. Luckily there is a package called [SQLAlchemy](https://www.sqlalchemy.org/) which does just that. To create a connection you'll need a database username, password, host, and the database. Once you have those set-up, you can pass these parameters into a string which will be fed into SQLAlchemy. Lastly, write your query and dump it into a dataframe.
 ```Python
 # CONNECTING TO DB
@@ -192,3 +192,32 @@ Now that our data is in a cleaner state, we can start creating our output tables
 * Predictor Pairs (Pearson's R, Absolute Value of Pearson's, t-value, p-score, Linear Regression Plot)
 * Brute Force (Predictor 1 + 2, Difference of Mean Response, Weighted MSE, Pearson Coefficient, Absolute Pearson, Bin Plots, 2D Bin Plots)
 * Models (Accuracy, AUC)
+
+#### Analyzing - Violin Plots
+For the violin plots, I created a simple for loop that will go over each predictor and graph it using Plotly Express. 
+## ADD VIOLIN PLOT IMAGE HERE AND TALK ABOUT IT!!!
+
+#### Analyzing - Predictor Pairs
+##### Correlation
+Next we should take a dive into how pairs or predictors interact. To get Pearson's Correlation Coefficient you can use the '.corr()' function built into python. This will output a simple correlation matrix of all the predictors in the dataframe, but looks unattractive. You can take this a step further and get much better looking results by creating a heatmap on these values. I found the best way to do this was using Plotly Graph Objects. This library allows for a bit come control over your graphing output. The end results looks as follows:
+## ADD CORREALTION HEATMAP AND TALK ABOUT IT!!!
+
+##### Linear Regression, t-values, p-scores
+Now we want to see another view of this relationship between pairs. A great way to do so it through a linear plot. By doing so we can also extract t-values and p-scores to get a bit more information on the pair.
+## ADD LINEAR PLOT OF HIGH CORRELATE PAIR AND LOW AND TALK ABOUT THEM!!!
+
+#### Analyzing - Brute Force
+The brute force table primarily focuses on how each predictor is binned and comparing the bins to the population mean. We also want to analyze how pairs of predictors brute force distributions compare.
+## ADD BRUTE FORCE PLOTS AND TALK ABOUT THEM!!!
+
+### Analyzing - Variable Importance
+Variable importance is another important step in producing strong predictive models. Aside from p-values we can use a Random Forest Regressor to calculate variable importance. 
+## ADD VARIABLE IMPORTANCE GRAPH AND TALK ABOUT IT!!!
+
+### Analyzing - Models
+Once the bulk of analyzing is finished, we run a pipeline of models for comparison. Here I decided to run with SciKit Learns Classifaction models (Linear Regression, K-Nearest Neighbor, Support Vector Machine, Random Forest, Decision Tree, and Naive Bayes). 
+## ADD MODEL TABLE AND TALK ABOUT IT
+
+### Running The Model Without Correlated Predictors
+
+### Running The Model With Only Best Predictors
