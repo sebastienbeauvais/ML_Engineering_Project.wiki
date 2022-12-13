@@ -217,7 +217,11 @@ Variable importance is another important step in producing strong predictive mod
 ### Analyzing - Models
 Once the bulk of analyzing is finished, we run a pipeline of models for comparison. Here I decided to run with SciKit Learns Classifaction models (Linear Regression, K-Nearest Neighbor, Support Vector Machine, Random Forest, Decision Tree, and Naive Bayes). 
 ## ADD MODEL TABLE AND TALK ABOUT IT
+#### Base Model
+Our first model comparison comes from all the predictors present in the dataframe. Here we see that the Random Forest (.523) marginally outperformed Logistic Regression (.522) in terms of accuracy. The worst performing model accuracy score is the Decision Tree at (.508).
 
-### Running The Model Without Correlated Predictors
+#### Running The Model Without Correlated Predictors
+I wanted to see if I could improve the models predictive power and so I removed highly correlate variables. For this, I dropped the a predictor in a set of pairs whos correlation was greater than .75. The predictors dropped where "home_20_game_hit2plate_avg", "home_20_game_hrh_avg", "home_20_game_soh_avg", "away_20_game_batting_avg", "home_20_game_safe2plate_avg". By dropping these predictors we improved our model marginally. Now we see that Decision Tree (previously our weakest modeling method) is the best. It has an accuracy of (.54).
 
-### Running The Model With Only Best Predictors
+#### Running The Model With Only Best Predictors
+My last test was to run the model pipeline with only the strongest predictors. For this I looked at the Random Forest Variable Importance Chart (see above) and removed any variable under (INSERT NUMBER HERE). Coincidentally, this actually weakened our model. Now we has KNN as the strongest modeling method with an accuracy of (.53).
