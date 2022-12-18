@@ -109,7 +109,6 @@ import os
 import sys
 import warnings
 
-import graphviz
 import numpy as np
 import pandas as pd
 import plotly.express as px
@@ -129,11 +128,11 @@ from sklearn.svm import SVC
 After creating all our awesome features, we need a way to grab them and put them in a dataframe in python. Luckily there is a package called [SQLAlchemy](https://www.sqlalchemy.org/) which does just that. To create a connection you'll need a database username, password, host, and the database. Once you have those set-up, you can pass these parameters into a string which will be fed into SQLAlchemy. Lastly, write your query and dump it into a dataframe.
 ```Python
 # CONNECTING TO DB
-    db_user = "root"
+    db_user = <USER>
     # pragma: allowlist nextline secret
-    db_pass = "password"
+    db_pass = <PASSWORD>
     db_host = "localhost"
-    db_database = "baseball"
+    db_database = <DATABASE>
     # pragma: allowlist nextline secret
     connect_string = (
         f"mariadb+mariadbconnector://{db_user}:{db_pass}@{db_host}/{db_database}"
@@ -149,6 +148,25 @@ After creating all our awesome features, we need a way to grab them and put them
     """
     df = pd.read_sql_query(query, sql_engine)
 ```
+### A Second Way to Get Our Features (If using window functions)
+This step is only needed if you are running the project in a container. Currently, the mariadbconnector does not support the latest version of mariadb running on a virtual machine. Luckily, there is another package that does support the latest version of mariadb. Simply install (PyMySQL)[https://pymysql.readthedocs.io/en/latest/modules/connections.html] and that should remedy the OperationalError passed by SQLAlchemy. The set-up is slightly different than the example above, however we will discuss more later.
+```Python
+# CONNECTING TO DB
+
+    # pragma: allowlist nextline secret
+    msqldb_uri = "mariadb+pymysql://<USER>:<PASSWORD>@<CONTAINER>:<PORT>/<DATABASE>?charset=utf8mb4"
+    engine = sqlalchemy.create_engine(msqldb_uri)
+
+    query = """
+        SELECT
+            *
+        FROM
+            more_baseball_feats;
+     """
+
+    df = pd.read_sql_query(query, engine)
+```
+
 ### Analyzing Our Data
 With our data now in Python, we can start the basic analysis process. I went ahead and split my dataframe into categorical and continuous features, dropped all rows that contained a null value, then created a train test split on the final year in the dataset. I also created a folder to store all the graphs we will be outputting. This step is not necessary, however to keep my workspace free of clutter I have all my graphs going straight the this folder.
 ```Python
@@ -225,3 +243,6 @@ I wanted to see if I could improve the models predictive power and so I removed 
 
 #### Running The Model With Only Best Predictors
 My last test was to run the model pipeline with only the strongest predictors. For this I looked at the Random Forest Variable Importance Chart (see above) and removed any variable under (INSERT NUMBER HERE). Coincidentally, this actually weakened our model. Now we has KNN as the strongest modeling method with an accuracy of (.53).
+
+## Docker
+After having all our code running its time to throw it into a container.
