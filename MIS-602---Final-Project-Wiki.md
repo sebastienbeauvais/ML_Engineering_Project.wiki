@@ -364,7 +364,7 @@ python3 <PYTHON FILE>.py
 Through out this project there where many issues. Some where overcome while other where dropped from the program entirely.
 
 ## Docker
-This was probably what gave ne the most issues. First I was receiving and error that my mariadbconnect was out-dated. Upgraded my version and the error persisted. To remedy this I ran the wget command you see in the Dockerfile. 
+This was probably what gave me the most issues. First I was receiving and error that my mariadbconnect was out-dated. Upgraded my version and the error persisted. To remedy this I ran the wget command you see in the Dockerfile. 
 
 Next, I was having issues with my mariadb image I was using in the docker-compose file. It turns out that the 'lscr.io/linuxserver/mariadb:latest' does not support the latest version of mariadb and so when using window function would break. The cavoite here is that it would only break when running in a python script, not the SQL script that makes all the tables. To fix this issue I used a different image, the one directly from mariadb. With this, I no longer used the PUID and PGID which locked me out of deleting the baseball database running in the virtual environment.
 
