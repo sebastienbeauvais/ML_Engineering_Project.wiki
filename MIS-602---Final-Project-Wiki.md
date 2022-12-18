@@ -380,6 +380,9 @@ For some reason when applying clickable links the CSS formatting is overwritten 
 ### Number of Predictors/Broken Predictors
 Due to run time constraints, the total number of predictors had to be reduced. Sadly by reducing predictors the overall model became less predictive, but at least it runs in a reasonable amount of time. I also wanted to implement a Stolen v. Caught ratio for base stealing. This feature was a failure in the there where too many 0's (caught stealing) that it always averaged out to 0 on the 20 game rolling average. Another semi-broken feature was 100 day rolling averages. I could get it to run for a single game, but when doing multiple I let it run overnight and still it did not finish.
 
+### Pre-Commit Hook (Safety)
+When pushing my final code, I got an error saying my version of SQLAlchemy was a vulnerability and by upgrading to version X.X.X it would fix the vulnerability issue. I made the change, pushed my code and ran it again. Low and behold the code no longer worked. I added an ignore flag to my pre-commit hook to use the older version of SQLAlchemy and the issue was resolved. 
+
 ## Cheating
 Originally I was unintentionally cheating in my models. I had a bunch of predictors that would 'give away' the results. After speaking with Julien, I understood that by creating a rolling variable the model would no longer cheat.
 
