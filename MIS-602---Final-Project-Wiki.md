@@ -52,6 +52,8 @@ At this point, you should have your environment for querying data setup. The fir
 * Strikeout to Walk Ratio (Strikeout/Walks)
 * On Base Percentage (Hits + Walks + Hit By Pitch)/(At Bats + Walks + Hit By Pitch + Sacrifice Fly)
 
+The reason for adding these features to the model is in simple part due to formula simplicity/data availability. I know very little about baseball and its statistics and picked features based on the data available to me.
+
 ### Features - Creating Tables
 #### Home Team Wins
 I went ahead and started with a table called 'home_team_wins'. The reason I wanted to create this table first was so when I am joining future tables with each other, the game will match up with the corresponding game_id from this table specifically.
@@ -205,6 +207,8 @@ With our data now in Python, we can start the basic analysis process. I went ahe
     except OSError as error:
         print("Directory '%s' cannot be created" % dir, error)
 ```
+Most of the data was in a well formatted schema. Temperature however was a string (78 degrees) rather than an integer (78). To clean this, I stripped the 'degrees' portion and converted the column to be an 'int'.
+
 Now that our data is in a cleaner state, we can start creating our output tables. 
 * List of Predictors (Violin Plot)
 * Predictor Pairs (Pearson's R, Absolute Value of Pearson's, t-value, p-score, Linear Regression Plot)
