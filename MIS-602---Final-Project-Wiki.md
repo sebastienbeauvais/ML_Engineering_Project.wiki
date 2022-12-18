@@ -149,7 +149,7 @@ After creating all our awesome features, we need a way to grab them and put them
     df = pd.read_sql_query(query, sql_engine)
 ```
 ### A Second Way to Get Our Features (If using window functions)
-This step is only needed if you are running the project in a container. Currently, the mariadbconnector does not support the latest version of mariadb running on a virtual machine. Luckily, there is another package that does support the latest version of mariadb. Simply install (PyMySQL)[https://pymysql.readthedocs.io/en/latest/modules/connections.html] and that should remedy the OperationalError passed by SQLAlchemy. The set-up is slightly different than the example above, however we will discuss more later.
+This step is only needed if you are running the project in a container. Currently, the mariadbconnector does not support the latest version of mariadb running on a virtual machine (image provided by linuxserver). Luckily, there is another package that does support the latest version of mariadb. Simply install [PyMySQL](https://pymysql.readthedocs.io/en/latest/modules/connections.html) and that should remedy the OperationalError passed by SQLAlchemy. The set-up is slightly different than the example above, however we will discuss more later.
 ```Python
 # CONNECTING TO DB
 
@@ -216,11 +216,11 @@ For the violin plots, I created a simple for loop that will go over each predict
 ## ADD VIOLIN PLOT IMAGE HERE AND TALK ABOUT IT!!!
 
 #### Analyzing - Predictor Pairs
-##### Correlation
+#### Correlation
 Next we should take a dive into how pairs or predictors interact. To get Pearson's Correlation Coefficient you can use the '.corr()' function built into python. This will output a simple correlation matrix of all the predictors in the dataframe, but looks unattractive. You can take this a step further and get much better looking results by creating a heatmap on these values. I found the best way to do this was using Plotly Graph Objects. This library allows for a bit come control over your graphing output. The end results looks as follows:
 ## ADD CORREALTION HEATMAP AND TALK ABOUT IT!!!
 
-##### Linear Regression, t-values, p-scores
+#### Linear Regression, t-values, p-scores
 Now we want to see another view of this relationship between pairs. A great way to do so it through a linear plot. By doing so we can also extract t-values and p-scores to get a bit more information on the pair.
 ## ADD LINEAR PLOT OF HIGH CORRELATE PAIR AND LOW AND TALK ABOUT THEM!!!
 
@@ -228,21 +228,106 @@ Now we want to see another view of this relationship between pairs. A great way 
 The brute force table primarily focuses on how each predictor is binned and comparing the bins to the population mean. We also want to analyze how pairs of predictors brute force distributions compare.
 ## ADD BRUTE FORCE PLOTS AND TALK ABOUT THEM!!!
 
-### Analyzing - Variable Importance
+#### Analyzing - Variable Importance
 Variable importance is another important step in producing strong predictive models. Aside from p-values we can use a Random Forest Regressor to calculate variable importance. 
 ## ADD VARIABLE IMPORTANCE GRAPH AND TALK ABOUT IT!!!
 
-### Analyzing - Models
+#### Analyzing - Models
 Once the bulk of analyzing is finished, we run a pipeline of models for comparison. Here I decided to run with SciKit Learns Classifaction models (Linear Regression, K-Nearest Neighbor, Support Vector Machine, Random Forest, Decision Tree, and Naive Bayes). 
 ## ADD MODEL TABLE AND TALK ABOUT IT
 #### Base Model
 Our first model comparison comes from all the predictors present in the dataframe. Here we see that the Random Forest (.523) marginally outperformed Logistic Regression (.522) in terms of accuracy. The worst performing model accuracy score is the Decision Tree at (.508).
 
-#### Running The Model Without Correlated Predictors
+#### Model 2 - Running The Model Without Correlated Predictors
 I wanted to see if I could improve the models predictive power and so I removed highly correlate variables. For this, I dropped the a predictor in a set of pairs whos correlation was greater than .75. The predictors dropped where "home_20_game_hit2plate_avg", "home_20_game_hrh_avg", "home_20_game_soh_avg", "away_20_game_batting_avg", "home_20_game_safe2plate_avg". By dropping these predictors we improved our model marginally. Now we see that Decision Tree (previously our weakest modeling method) is the best. It has an accuracy of (.54).
 
-#### Running The Model With Only Best Predictors
+#### Model 3 - Running The Model With Only Best Predictors
 My last test was to run the model pipeline with only the strongest predictors. For this I looked at the Random Forest Variable Importance Chart (see above) and removed any variable under (INSERT NUMBER HERE). Coincidentally, this actually weakened our model. Now we has KNN as the strongest modeling method with an accuracy of (.53).
 
 ## Docker
-After having all our code running its time to throw it into a container.
+After having all our code running its time to throw it into a container. The purpose of this would be to ensure our program can run on ANY computer. This ultimately allows us to run repeatable research. [Docker](https://www.docker.com/) is a great tool for this, however there are others as well. Once Docker is installed, we will need to create a Dockerfile, a docker-compose file, and a bashfile. Each of these will speak to each other and fulfill a critical role.
+
+### Dockerfile
+The Dockerfile creates an environment for us to run our code. Here, you will set-up an environment, your working directory, and your environments path. In addition, this is where you can download all your requirements as well as copy over local files to your container. You should end with a CMD statement that points to your bashfile.
+```Dockerfile
+FROM --platform=linux/amd64 python:<YOUR PYTHON VERSION>-buster
+
+ENV APP_HOME /app
+WORKDIR $APP_HOME
+ENV PYTHONPATH /
+
+# Get necessary system packages
+RUN apt-get update \
+  && apt-get install --no-install-recommends --yes \
+     build-essential \
+     python3 \
+     python3-pip \
+     python3-dev \
+     mariadb-client \
+  && rm -rf /var/lib/apt/lists/*
+
+# Get necessary python libraries
+COPY requirements.txt .
+RUN pip3 install --compile --no-cache-dir -r requirements.txt
+
+# Copy files
+COPY <YOUR FILE>.py <YOUR FILE>.py
+COPY <YOUR FILE>.sql <YOUR FILE>.sql
+
+# Running files
+CMD ./<YOUR FILE>.sh
+```
+
+### Docker-compose
+Docker-compose is a yaml file where we create our services that will allow a connection to our database inside the container. In this file we will have two main services. our mariadb connection and a second service that mounts the output of our files to a volume. 
+```yaml
+version: "3.3"
+
+services:
+  mariadb:
+    # image: lscr.io/linuxserver/mariadb:latest # USE THIS IMAGE IF YOU ARE NOT RUNNING WINDOW FUNCTIONS
+    image: mariadb:10.10.2
+    container_name: mariadb
+    environment:
+      - PUID=<YOUR PUID>
+      - PGID=<YOUR PGID>
+      - MYSQL_ROOT_PASSWORD=<YOUR PASSWORD>
+      - TZ=Europe/London
+    volumes:
+      # - ./.db:/config # USE THIS WITH COMMENTED OUT IMAGE
+      - ./.db:/var/lib/mysql
+    ports:
+      - "5306:3306"
+    restart: always
+
+  baseball:
+    build:
+      context: .
+      dockerfile: ./<YOUR DOCKER FILE>
+    image: baseball
+    environment:
+      PORT: "8080"
+    restart: on-failure
+    volumes:
+      - "./<A FILE>:/app/<A FILE>"
+```
+
+### Bashfile
+Our bashfile is where everything is actually executed. Be sure to include the first line in your bashfile or it will not run! I would also recommend allowing the file to 'sleep' for a few seconds as this will ensure everything run smoothly. For example, if the docker-compose file runs a bit too fast it may hit the bashfile before the environment is ready. To print statements to the commandline use the 'echo' command. This is useful in seeing where your script currently is during run time.
+```bash
+#!/usr/bin/env bash
+
+sleep 10
+# Check if db exists
+echo "Building database"
+mysql -u <USER> -p<PASSWORD> -h mariadb -e "CREATE DATABASE <YOUR DATABASE>;"
+echo "Dumping file..."
+mysql -u <USER> -p<PASSWORD> -h mariadb <YOUR DATABASE> < <YOUR DUMPFILE>.sql
+
+# Creating features
+echo "Creating sql features..."
+mysql -u <USER> -p<PASSWORD> -h mariadb <YOUR DATABASE> < <FEATURES>.sql
+
+echo "Building model..."
+python3 <PYTHON FILE>.py
+```
