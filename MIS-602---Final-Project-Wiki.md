@@ -355,3 +355,31 @@ mysql -u <USER> -p<PASSWORD> -h mariadb <YOUR DATABASE> < <FEATURES>.sql
 echo "Building model..."
 python3 <PYTHON FILE>.py
 ```
+
+# Issues and Bugs
+Through out this project there where many issues. Some where overcome while other where dropped from the program entirely.
+
+## Docker
+This was probably what gave ne the most issues. First I was receiving and error that my mariadbconnect was out-dated. Upgraded my version and the error persisted. To remedy this I ran the wget command you see in the Dockerfile. 
+
+Next, I was having issues with my mariadb image I was using in the docker-compose file. It turns out that the 'lscr.io/linuxserver/mariadb:latest' does not support the latest version of mariadb and so when using window function would break. The cavoite here is that it would only break when running in a python script, not the SQL script that makes all the tables. To fix this issue I used a different image, the one directly from mariadb. With this, I no longer used the PUID and PGID which locked me out of deleting the baseball database running in the virtual environment.
+
+The last issue I was having with docker is that I believed it was not executing my python file. I spent several days and multiple office hour sessions. It eventually came to the conclusion that Stack Overflow was not helping and Prof. Julien did not know why it was not running. I first decided to ensure my docker could run a python file. For this I created the classic 'HelloWorld.py'. This was a successful test as the container ran. I then had the idea of reducing the total number of predictors in test_env.py and test_env.sql. The idea behind this was local environment run time. I noticed that when I had less than 28 predictors I could run test_env.py in under a minute. My pre-final model had 35 predictors and would take 7 minutest to run locally. With 35 predictors I had docker run for over 3 hours and it never finished. With 28 predictors it takes docker roughly 15 minutes to run. Due to this the final model has 28 predictors and less overall predictive power than the model with 35 predictors.
+
+## Bugs
+### Sorting - Brute Force
+Unfortunately, there is bug in the code that mismatches the predictors with brute force plots in the brute force table. This occurs when sorting the table in descending order based on the Weighted Difference of Mean Response. I tried using the reset_index function as well as the inPlace=True parameter. Neither helped. I also tried copying the dataframe over to another with the idea that any indexing would be zeroed out. Unfortunately this did not solve the issue either. My last idea was to sort the dataframe earlier then making the brute force plots off the re-sorted dataframe. Again, this did not work.
+
+### Formatting - All Tables
+For some reason when applying clickable links the CSS formatting is overwritten as well as removes table cells. CSS formatting was optional and having clickable links to graphs was not so it was an obvious choice here, function over style.
+
+### Number of Predictors/Broken Predictors
+Due to run time constraints, the total number of predictors had to be reduced. Sadly by reducing predictors the overall model became less predictive, but at least it runs in a reasonable amount of time. I also wanted to implement a Stolen v. Caught ratio for base stealing. This feature was a failure in the there where too many 0's (caught stealing) that it always averaged out to 0 on the 20 game rolling average. Another semi-broken feature was 100 day rolling averages. I could get it to run for a single game, but when doing multiple I let it run overnight and still it did not finish.
+
+## Cheating
+Originally I was unintentionally cheating in my models. I had a bunch of predictors that would 'give away' the results. After speaking with Julien, I understood that by creating a rolling variable the model would no longer cheat.
+
+# Key Takeaways and What's Next
+This project tested me in many ways. Previously, I had little to no experience programming in python as well as what machine learning was. Aside from the obvious that there was a large learning curve, what I learned from my model is that the modeling method does not matter nearly as much as the predictors present. When I had 35 predictors in my model I was pulling roughly 55% accuracy with the decision tree.
+
+Next, I would like to test a few ideas I've had as well as implement new features. One idea I had would be to take Julien's decision tree and linear model and run them against the sklearn models I used. Another thing I would like to implement would be pruning to from the decision tree variable importance. I would also like to eventually implement a feature of rolling team wins. This feature would take the rolling 20 game sum of wins.
