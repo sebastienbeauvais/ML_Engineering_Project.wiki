@@ -218,41 +218,41 @@ Now that our data is in a cleaner state, we can start creating our output tables
 #### Analyzing - Violin Plots
 For the violin plots, I created a simple for loop that will go over each predictor and graph it using Plotly Express. From this plot, we can see the distribution pattern, and a few other metrics. In this specific example, I would judge that the predictor 'home_20_game_batting_avg" has an approximately normal distribution given how evenly proportioned the violin plot seems.
 
-![alt text](https://github.com/sebastienbeauvais/mis_602_project/blob/final_branch/plots/violin_plot.png "Violin Plot")
+![alt text](https://github.com/sebastienbeauvais/ML_Engineering_Project/blob/master/plots/violin_plot.png "Violin Plot")
 
 #### Analyzing - Histogram Plots
 To further visualize the predictor we can also draw a quick histogram plot. From here we can confirm that the predictor above does indeed have an approximately normal distribution.
 
-![alt text](https://github.com/sebastienbeauvais/mis_602_project/blob/final_branch/plots/hist_plot.png "Histogram Plot")
+![alt text](https://github.com/sebastienbeauvais/ML_Engineering_Project/blob/master/plots/hist_plot.png "Histogram Plot")
 
 #### Analyzing - Predictor Pairs
 #### Correlation
 Next we should take a dive into how pairs or predictors interact. To get Pearson's Correlation Coefficient you can use the '.corr()' function built into python. This will output a simple correlation matrix of all the predictors in the dataframe, but looks unattractive. You can take this a step further and get much better looking results by creating a heatmap on these values. I found the best way to do this was using Plotly Graph Objects. This library allows for a bit come control over your graphing output. The end results looks as follows:
 
-![alt text](https://github.com/sebastienbeauvais/mis_602_project/blob/final_branch/plots/correlation_matrix.png "Correlation Plot")
+![alt text](https://github.com/sebastienbeauvais/ML_Engineering_Project/blob/master/plots/correlation_matrix.png "Correlation Plot")
 
 From this matrix, we can quickly see which predictors have high correlation and which do not. As an example, 'diff_soh_avg' and 'home_20_game_soh_avg' have a high correlation ratio. This should be expected considering both consist of the same metrics for calculation. Inversely, 'diff_soh_avg' and 'away_20_game_soh_avg' are negatively correlated. Why is this? Shouldn't this also have high positive correlation? Well, not exactly. To me this means that the away_soh_avg is most likely lower than the home_soh_avg.
 
 #### Linear Regression, t-values, p-scores
 Now we want to see another view of this relationship between pairs. A great way to do so it through a linear plot. By doing so we can also extract t-values and p-scores to get a bit more information on the pair. In the example below, we can see a very positive linear relationship between the two predictors. Likewise, in the second linear plot it would be near impossible to tell what kind of relationship the two predictors have due to the distribution.
 
-![alt text](https://github.com/sebastienbeauvais/mis_602_project/blob/final_branch/plots/linear_plot.png "Linear Plot")
+![alt text](https://github.com/sebastienbeauvais/ML_Engineering_Project/blob/master/plots/linear_plot.png "Linear Plot")
 
-![alt text](https://github.com/sebastienbeauvais/mis_602_project/blob/final_branch/plots/bad_linear_plot.png "Non Linear Plot")
+![alt text](https://github.com/sebastienbeauvais/ML_Engineering_Project/blob/master/plots/bad_linear_plot.png "Non Linear Plot")
 
 #### Analyzing - Brute Force
-The brute force table primarily focuses on how each predictor is binned and comparing the bins to the population mean. We also want to analyze how pairs of predictors brute force distributions compare. Looking at the bin plot first, we can see the distribution of the bins is somewhat normally distributed. The population mean is right around 0, and the difference of the bin mean to that of the population follows a positive linear pattern. From what I remember, this indicated that it may be a poor predictor. A great predictor will have the difference follow the bins.
+The brute force table primarily focuses on how each predictor is binned and comparing the bins to the population mean. We also want to analyze how pairs of predictors brute force distributions compare. Looking at the bin plot first, we can see the distribution of the bins is somewhat normally distributed. The population mean is right around 0, and the difference of the bin mean to that of the population follows a positive linear pattern. This indicated that it may be a poor predictor. A great predictor will have the difference follow the bins.
 
 As for the brute force predictor pairs, we can gather how well the pair interacts with one another. In this example, we see that as 'home_20_game_obp_avg' increases we will generally see more of the population overlap with the 'home_20_game_batting_avg' predictor.
 
-![alt text](https://github.com/sebastienbeauvais/mis_602_project/blob/final_branch/plots/good_bin_plot.png "Bin Plot")
+![alt text](https://github.com/sebastienbeauvais/ML_Engineering_Project/blob/master/plots/good_bin_plot.png "Bin Plot")
 
-![alt text](https://github.com/sebastienbeauvais/mis_602_project/blob/final_branch/plots/good_brute_force.png "Brute Force Plot")
+![alt text](https://github.com/sebastienbeauvais/ML_Engineering_Project/blob/master/plots/good_brute_force.png "Brute Force Plot")
 
 #### Analyzing - Variable Importance
 Variable importance is another important step in producing strong predictive models. Aside from p-values we can use a Random Forest Regressor to calculate variable importance. From the plot below, we can quickly see which predictors add the most to our models. As a note (and I am almost certain this is incorrect) 'temp' is our strongest predictor. Prior to adding this to the model, the overall scores where actually higher. It may be how the variable was recorded or some other factor but at this time I am unsure.
 
-![alt text](https://github.com/sebastienbeauvais/mis_602_project/blob/final_branch/plots/feature_importance.png "Feature Importance Plot")
+![alt text](https://github.com/sebastienbeauvais/ML_Engineering_Project/blob/master/plots/feature_importance.png "Feature Importance Plot")
 
 #### Analyzing - Models
 Once the bulk of analyzing is finished, we run a pipeline of models for comparison. Here I decided to run with SciKit Learns Classifaction models (Linear Regression, K-Nearest Neighbor, Support Vector Machine, Random Forest, Decision Tree, and Naive Bayes). 
@@ -260,17 +260,17 @@ Once the bulk of analyzing is finished, we run a pipeline of models for comparis
 #### Base Model
 Our first model comparison comes from all the predictors present in the dataframe. Here we see that the Support Vector Machine (.521) was the best with Logistic Regression (.516) closely behind in terms of accuracy. The worst performing model accuracy score is the Decision Tree at a measly (.483).
 
-![alt text](https://github.com/sebastienbeauvais/mis_602_project/blob/final_branch/plots/model1.png "Model 1")
+![alt text](https://github.com/sebastienbeauvais/ML_Engineering_Project/blob/master/plots/model1.png "Model 1")
 
 #### Model 2 - Running The Model Without Correlated Predictors
 I wanted to see if I could improve the models predictive power and so I removed highly correlate variables. For this, I dropped the a predictor in a set of pairs whos correlation was greater than .75. The predictors dropped where "home_20_game_hrh_avg", "home_20_game_soh_avg", "away_20_game_batting_avg". By dropping these predictors we improved our model marginally. Now we see that Decision Tree remains our worst model with an accuracy of (.484). Meanwhile, K-Nearest Neighbor has moved into the top spot with an accuracy of (.528).
 
-![alt text](https://github.com/sebastienbeauvais/mis_602_project/blob/final_branch/plots/model2.png "Model 2")
+![alt text](https://github.com/sebastienbeauvais/ML_Engineering_Project/blob/master/plots/model2.png "Model 2")
 
 #### Model 3 - Running The Model With Only Best Predictors
 My last test was to run the model pipeline with only the strongest predictors. For this I looked at the Random Forest Variable Importance Chart (see above) and removed any variable under 0.02. By doing so, our model is marginally better with Random Forest having a (.534) accuracy.
 
-![alt text](https://github.com/sebastienbeauvais/mis_602_project/blob/final_branch/plots/model3.png "Model 3")
+![alt text](https://github.com/sebastienbeauvais/ML_Engineering_Project/blob/master/plots/model3.png "Model 3")
 
 ## Docker
 After having all our code running its time to throw it into a container. The purpose of this would be to ensure our program can run on ANY computer. This ultimately allows us to run repeatable research. [Docker](https://www.docker.com/) is a great tool for this, however there are others as well. Once Docker is installed, we will need to create a Dockerfile, a docker-compose file, and a bashfile. Each of these will speak to each other and fulfill a critical role.
